@@ -1,9 +1,9 @@
-// client/src/components/RequireAuth.tsx
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { auth } from "../lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import type { ReactNode } from "react";
+import LoadingOverlay from "./LoadingOverlay";
 
 export default function RequireAuth({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -18,13 +18,9 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
     return () => unsub();
   }, []);
 
-  if (!ready) {
-    return <div style={{ padding: 16 }}>Checking session…</div>;
-  }
-
-  if (!isAuthed) {
+  if (!ready) return <LoadingOverlay message="Checking session…" />;
+  if (!isAuthed)
     return <Navigate to="/login" state={{ from: location }} replace />;
-  }
 
   return <>{children}</>;
 }
